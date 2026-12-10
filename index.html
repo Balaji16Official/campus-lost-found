@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Campus Lost & Found helps students report and recover lost belongings on campus.">
+  <title>Campus Lost & Found</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Campus Lost and Found home">
+      <span class="brand-mark">⌕</span>
+      <span>campus<span class="brand-accent">find</span><small>LOST & FOUND</small></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">☰</button>
+    <nav id="mainNav">
+      <a href="#home" class="nav-link active">Home</a>
+      <a href="#browse" class="nav-link">Browse items</a>
+      <a href="#how" class="nav-link">How it works</a>
+      <button class="nav-report" data-open-form="lost">＋ Report an item</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> YOUR CAMPUS, CONNECTED</div>
+        <h1>Lost something?<br><span>Let's find it.</span></h1>
+        <p class="hero-description">A missing water bottle, a misplaced ID card, or a set of keys. Help your campus community reunite with the things that matter.</p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-open-form="lost">I lost something <span>↗</span></button>
+          <button class="btn btn-secondary" data-open-form="found">I found something <span>＋</span></button>
+        </div>
+        <div class="trust-line"><span class="avatar-stack"><i>🎓</i><i>🧑‍💻</i><i>📚</i></span><span>Made for students, by students</span></div>
+      </div>
+      <div class="hero-art" aria-label="Illustration of a student looking for a lost item">
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="floating-note note-one">FOUND IT! <b>✦</b></div>
+        <div class="floating-note note-two">📍 Library</div>
+        <div class="search-illustration">
+          <div class="search-handle"></div><div class="search-glass"><span>?</span></div>
+        </div>
+        <div class="art-card card-back"></div>
+        <div class="art-card card-front"><span class="card-icon">🎒</span><b>Good things<br>find their way<br>back.</b><small>CAMPUS COMMUNITY</small></div>
+        <div class="sparkle sparkle-a">✳</div><div class="sparkle sparkle-b">✦</div>
+      </div>
+      <div class="hero-bottom">
+        <div><strong id="totalCount">0</strong><span>Items reported</span></div>
+        <div><strong id="lostCount">0</strong><span>Still looking</span></div>
+        <div><strong id="foundCount">0</strong><span>Found items</span></div>
+      </div>
+    </section>
+
+    <section class="browse-section section-wrap" id="browse">
+      <div class="section-heading">
+        <div><div class="eyebrow">THE COMMUNITY BOARD</div><h2>Recently reported items</h2><p>Take a look. Your missing item might be right here.</p></div>
+        <button class="text-button" id="showAllBtn">View all items <span>→</span></button>
+      </div>
+      <div class="toolbar">
+        <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search by item, place or keyword..." aria-label="Search items"></label>
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="all">All categories</option><option>Electronics</option><option>Accessories</option><option>Books & Notes</option><option>Cards & ID</option><option>Clothing</option><option>Other</option>
+        </select>
+        <div class="filter-tabs" role="group" aria-label="Filter item status">
+          <button class="filter-tab selected" data-filter="all">All</button><button class="filter-tab" data-filter="lost">Lost</button><button class="filter-tab" data-filter="found">Found</button>
+        </div>
+      </div>
+      <div class="items-grid" id="itemsGrid"></div>
+      <div class="empty-state hidden" id="emptyState"><div>🔎</div><h3>No items found</h3><p>Try another search or report the item yourself.</p><button class="btn btn-primary" data-open-form="lost">Report an item</button></div>
+    </section>
+
+    <section class="how-section" id="how">
+      <div class="section-wrap">
+        <div class="section-heading centered"><div class="eyebrow">SIMPLE AS 1, 2, 3</div><h2>How CampusFind works</h2><p>Three small steps can make someone's day.</p></div>
+        <div class="steps-grid">
+          <article class="step-card"><div class="step-number">01</div><div class="step-icon peach">📝</div><h3>Report it</h3><p>Share a few details about what you've lost or found and where it happened.</p></article>
+          <article class="step-card"><div class="step-number">02</div><div class="step-icon lavender">🔍</div><h3>Look around</h3><p>Browse the campus board or search by item name, category, and location.</p></article>
+          <article class="step-card"><div class="step-number">03</div><div class="step-icon mint">🤝</div><h3>Reconnect</h3><p>Use the contact details in a listing to coordinate a safe return.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section section-wrap">
+      <div><div class="eyebrow">BE A CAMPUS HERO</div><h2>Found something that<br>isn't yours?</h2><p>One quick report could help someone get an important belonging back.</p></div>
+      <button class="btn btn-light" data-open-form="found">Report a found item <span>↗</span></button>
+      <div class="cta-decoration">✳</div>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="#home"><span class="brand-mark">⌕</span><span>campus<span class="brand-accent">find</span><small>LOST & FOUND</small></span></a><p>A little help goes a long way. Built for our campus community.</p><span class="footer-copy">IDT · FIRST YEAR ENGINEERING PROJECT</span></footer>
+
+  <div class="modal-backdrop hidden" id="formModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <button class="modal-close" id="closeModal" aria-label="Close">×</button>
+      <div class="eyebrow">CAMPUS COMMUNITY BOARD</div>
+      <h2 id="modalTitle">Report an item</h2><p class="modal-intro">Add the details below. Please don't share sensitive personal information.</p>
+      <form id="reportForm">
+        <div class="type-switch"><button type="button" class="type-option active" data-type="lost">I lost an item</button><button type="button" class="type-option" data-type="found">I found an item</button></div>
+        <input type="hidden" id="reportType" value="lost">
+        <div class="form-row"><label>Item name <input id="itemName" required maxlength="60" placeholder="e.g. Blue water bottle"></label><label>Category <select id="itemCategory" required><option value="">Choose category</option><option>Electronics</option><option>Accessories</option><option>Books & Notes</option><option>Cards & ID</option><option>Clothing</option><option>Other</option></select></label></div>
+        <div class="form-row"><label>Where? <input id="itemLocation" required maxlength="80" placeholder="e.g. Near the library"></label><label>Date <input id="itemDate" type="date" required></label></div>
+        <label>Description <textarea id="itemDescription" rows="3" maxlength="300" placeholder="Colour, brand, distinguishing details..."></textarea></label>
+        <div class="form-row"><label>Your name <input id="reporterName" required maxlength="50" placeholder="Your name"></label><label>Contact (email or phone) <input id="reporterContact" required maxlength="80" placeholder="How can someone reach you?"></label></div>
+        <button class="btn btn-primary submit-btn" type="submit">Submit report <span>↗</span></button>
+        <p class="privacy-note">Demo project: reports are saved only in this browser on this device.</p>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>

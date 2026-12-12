@@ -1,0 +1,67 @@
+CAMPUSFIND 2.0 — FIREBASE SETUP
+================================
+
+This upgraded version uses Firebase Authentication and Cloud Firestore.
+It will not work online until you connect your own Firebase project.
+
+1) CREATE FIREBASE PROJECT
+- Go to https://console.firebase.google.com/
+- Create a project (example: campusfind-idt).
+- Add a Web App (</> icon), register it, and copy the Firebase config.
+
+2) ADD CONFIGURATION
+- Open firebase-config.js.
+- Replace every PASTE_... placeholder with the values from your Firebase web app.
+- Save. Do not paste a Firebase service-account private key into this website.
+
+3) ENABLE STUDENT LOGIN
+- Firebase Console > Build > Authentication > Get started.
+- Sign-in method > Email/Password > Enable > Save.
+
+4) CREATE FIRESTORE
+- Firebase Console > Build > Firestore Database > Create database.
+- Choose Production mode and select a nearby available region.
+
+5) PUBLISH SECURITY RULES
+- Open Firestore Database > Rules.
+- Replace the starter rules with the entire contents of firestore.rules.
+- Click Publish. Never use open rules such as allow read, write: if true.
+
+6) CREATE YOUR ADMIN
+- Register your own account on CampusFind once the config and Authentication are ready.
+- In Firebase Console > Firestore > Data, open the users collection.
+- Find the document whose ID equals your Firebase Authentication UID.
+- Change its role field to the string "admin".
+- Sign out and sign in again.
+Only trusted project administrators should have this role. Students cannot grant themselves admin access.
+
+7) HOST ON GITHUB PAGES
+- Upload index.html, style.css, app.js, firebase-config.js, firestore.rules,
+  firestore.indexes.json to the ROOT of your GitHub repository.
+- Commit to the main branch.
+- Repository Settings > Pages > Deploy from a branch > main > /(root) > Save.
+- In Firebase Console > Authentication > Settings > Authorized domains,
+  add your GitHub Pages hostname, e.g. yourname.github.io (no https:// and no repo path).
+
+8) TEST
+- Register student A and submit a report.
+- Open the website on another browser/device and register student B.
+- Confirm student B can see the same report.
+- Only student A should see the Mark as returned button for that report.
+- Set your account to admin and test Remove listing.
+
+IMPORTANT NOTES
+- Student report listings are visible to signed-in users. Contact information entered in a listing is visible to signed-in users too. Use a college email or contact method you are comfortable sharing.
+- This version does not verify college email domains. For real deployment, add college email restrictions or admin approval.
+- This version has no image uploads.
+- Firebase has free quotas and possible billing requirements. Monitor Firebase usage and pricing.
+- firestore.indexes.json documents the index used for active reports. If Firebase displays a missing-index error, use its link to create the suggested index.
+- Do not put real student personal data into a public project until your faculty/team has reviewed privacy and security.
+
+FILES
+index.html             Website
+style.css              Styling
+app.js                 Authentication, database and report logic
+firebase-config.js     Your Firebase web app configuration
+firestore.rules        Database security rules
+firestore.indexes.json Query index definition

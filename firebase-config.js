@@ -1,10 +1,10 @@
 // Replace these placeholders with your Firebase Web App config.
 // Firebase Console > Project settings > Your apps > SDK setup and configuration.
 export const firebaseConfig = {
-  apiKey: "PASTE_YOUR_API_KEY_HERE",
-  authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_YOUR_PROJECT_ID",
-  storageBucket: "PASTE_YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_YOUR_MESSAGING_SENDER_ID",
-  appId: "PASTE_YOUR_APP_ID"
+  apiKey: "AIzaSyAyu77RUHK5Yx-NrmbpY7qRmZi2G1WLmxk",
+  authDomain: "campusfind-93876.firebaseapp.com",
+  projectId: "campusfind-93876",
+  storageBucket: "campusfind-93876.firebasestorage.app",
+  messagingSenderId: "1075488532388",
+  appId: "1:1075488532388:web:ac73dd0ed9cd4252f50331"
 };

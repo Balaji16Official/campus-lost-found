@@ -37,7 +37,11 @@ function listenReports(){
  stopReports=onSnapshot(q,s=>{reports=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>reportTime(b)-reportTime(a));$("loadingState").classList.add("hidden");render();},e=>{console.error("Unable to load reports:",e);$("loadingState").classList.add("hidden");toast(e.code==="permission-denied"?"Can't read reports. Check the published Firestore rules and sign-in status.":`Unable to load reports${e.code?` (${e.code})`:""}. Check the browser console for details.`);});
 }
 function friendly(e){const m={"auth/email-already-in-use":"This email already has an account. Try logging in.","auth/invalid-email":"Enter a valid email address.","auth/weak-password":"Use a password with at least 6 characters.","auth/invalid-credential":"Email or password is incorrect.","permission-denied":"Permission denied. Check your Firestore security rules."};return m[e.code]||e.message||"Something went wrong.";}
-function withTimeout(promise,ms){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(new Error("Report save timed out. Check your connection and Firestore rules. The report may still finish saving; check the listings before trying again."),{code:"report/timeout"}),ms);})]).finally(()=>clearTimeout(timer));}
+function withTimeout(promise,ms){
+ let timer;
+ const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{const error=new Error("Report save timed out. Check your connection and Firestore rules. The report may still finish saving; check the listings before trying again.");error.code="report/timeout";reject(error);},ms);});
+ return Promise.race([promise,timeout]).finally(()=>clearTimeout(timer));
+}
 $("authForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!configReady){toast("Add your Firebase config in firebase-config.js first.");return;}
  const btn=$("authSubmit");btn.disabled=true;
@@ -67,7 +71,7 @@ $("resetFilters").addEventListener("click",()=>{$("searchInput").value="";$("cat
 if(!configReady){$("loadingState").classList.add("hidden");$("signedOutNotice").classList.remove("hidden");$("signedOutNotice").innerHTML='Firebase is not configured yet. Follow <b>SETUP_GUIDE.txt</b> and edit firebase-config.js.';$("authNav").textContent="Setup required";}
 else{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,async user=>{
  currentUser=user;
- if(!user){currentProfile=null;reports=[];$("authNav").textContent="Student login";$("authNav").removeAttribute("title");$("authNav").setAttribute("aria-label","Student login");$("signedOutNotice").classList.remove("hidden");$("loadingState").classList.add("hidden");if(stopReports)stopReports();render();return;}
+ if(!user){currentProfile=null;reports=[];$("authNav").textContent="Login";$("authNav").removeAttribute("title");$("authNav").setAttribute("aria-label","Login");$("signedOutNotice").classList.remove("hidden");$("loadingState").classList.add("hidden");if(stopReports)stopReports();render();return;}
  const username=user.displayName||user.email?.split("@")[0]||"Student";$("authNav").textContent=username;$("authNav").title="Log out";$("authNav").setAttribute("aria-label",`${username}. Log out`);$("signedOutNotice").classList.add("hidden");
  try{const snap=await getDoc(doc(db,"users",user.uid));currentProfile=snap.exists()?snap.data():{displayName:username,role:"student"};const profileName=currentProfile.displayName||username;$("authNav").textContent=profileName;$("authNav").setAttribute("aria-label",`${profileName}. Log out`);listenReports();}
  catch(err){console.error(err);toast("Could not load your student profile.");}

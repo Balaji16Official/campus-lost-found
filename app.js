@@ -66,6 +66,7 @@ if(!configReady){$("loadingState").classList.add("hidden");$("signedOutNotice").
 else{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,async user=>{
  currentUser=user;
  if(!user){currentProfile=null;reports=[];$("authNav").textContent="Student login";$("authNav").removeAttribute("title");$("authNav").setAttribute("aria-label","Student login");$("signedOutNotice").classList.remove("hidden");$("loadingState").classList.add("hidden");if(stopReports)stopReports();render();return;}
- try{const snap=await getDoc(doc(db,"users",user.uid));currentProfile=snap.exists()?snap.data():{displayName:user.displayName||"Student",role:"student"};const username=currentProfile.displayName||user.displayName||user.email?.split("@")[0]||"Student";$("authNav").textContent=username;$("authNav").title="Log out";$("authNav").setAttribute("aria-label",`${username}. Log out`);$("signedOutNotice").classList.add("hidden");listenReports();}
+ const username=user.displayName||user.email?.split("@")[0]||"Student";$("authNav").textContent=username;$("authNav").title="Log out";$("authNav").setAttribute("aria-label",`${username}. Log out`);$("signedOutNotice").classList.add("hidden");
+ try{const snap=await getDoc(doc(db,"users",user.uid));currentProfile=snap.exists()?snap.data():{displayName:username,role:"student"};const profileName=currentProfile.displayName||username;$("authNav").textContent=profileName;$("authNav").setAttribute("aria-label",`${profileName}. Log out`);listenReports();}
  catch(err){console.error(err);toast("Could not load your student profile.");}
 });}

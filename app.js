@@ -106,9 +106,15 @@ onAuthStateChanged(auth, async user => {
         toast("Profile could not load. Check Firestore rules.");
     }
 
-    $("authNav").textContent =
-        currentProfile.role === "admin" ? "Admin · Log out" : "Log out";
+   const username =
+    currentProfile.displayName ||
+    user.displayName ||
+    user.email.split("@")[0];
 
+$("authNav").textContent =
+    currentProfile.role === "admin"
+        ? username + " · Admin"
+        : username;
     listenReports();
 });
 

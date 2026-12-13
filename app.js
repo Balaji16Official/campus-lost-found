@@ -28,27 +28,29 @@ function render(){
  }).join("");
  $("emptyState").classList.toggle("hidden",!currentUser||list.length>0);
 }
+function reportTime(r){const v=r.createdAt;if(v?.toMillis)return v.toMillis();if(v instanceof Date)return v.getTime();return v?Date.parse(v):0;}
 function listenReports(){
  if(stopReports)stopReports();
  if(!currentUser){reports=[];render();return;}
  const ref=collection(db,"reports");
- const q=currentProfile?.role==="admin"?query(ref,orderBy("createdAt","desc")):query(ref,where("status","==","active"),orderBy("createdAt","desc"));
- stopReports=onSnapshot(q,s=>{reports=s.docs.map(d=>({id:d.id,...d.data()}));$("loadingState").classList.add("hidden");render();},e=>{console.error(e);$("loadingState").classList.add("hidden");toast("Unable to load reports. Check Firestore rules/index.");});
+ const q=currentProfile?.role==="admin"?query(ref):query(ref,where("status","==","active"));
+ stopReports=onSnapshot(q,s=>{reports=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>reportTime(b)-reportTime(a));$("loadingState").classList.add("hidden");render();},e=>{console.error("Unable to load reports:",e);$("loadingState").classList.add("hidden");toast(e.code==="permission-denied"?"Can't read reports. Check the published Firestore rules and sign-in status.":`Unable to load reports${e.code?` (${e.code})`:""}. Check the browser console for details.`);});
 }
 function friendly(e){const m={"auth/email-already-in-use":"This email already has an account. Try logging in.","auth/invalid-email":"Enter a valid email address.","auth/weak-password":"Use a password with at least 6 characters.","auth/invalid-credential":"Email or password is incorrect.","permission-denied":"Permission denied. Check your Firestore security rules."};return m[e.code]||e.message||"Something went wrong.";}
+function withTimeout(promise,ms){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Object.assign(new Error("Report save timed out. Check your connection and Firestore rules. The report may still finish saving; check the listings before trying again."),{code:"report/timeout"}),ms);})]).finally(()=>clearTimeout(timer));}
 $("authForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!configReady){toast("Add your Firebase config in firebase-config.js first.");return;}
  const btn=$("authSubmit");btn.disabled=true;
  try{const email=$("authEmail").value.trim(),password=$("authPassword").value;
   if(authMode==="register"){const name=$("authName").value.trim(),cred=await createUserWithEmailAndPassword(auth,email,password);await updateProfile(cred.user,{displayName:name});await setDoc(doc(db,"users",cred.user.uid),{displayName:name,email,role:"student",createdAt:serverTimestamp()});toast("Account created. Welcome to CampusFind!");}
-  else{await signInWithEmailAndPassword(auth,email,password);toast("Signed in successfully.");}
+  else{const cred=await signInWithEmailAndPassword(auth,email,password);currentUser=cred.user;currentProfile={displayName:cred.user.displayName||cred.user.email?.split("@")[0]||"Student",role:"student"};$("authNav").textContent=currentProfile.displayName;$("authNav").title="Log out";$("authNav").setAttribute("aria-label",`${currentProfile.displayName}. Log out`);$("signedOutNotice").classList.add("hidden");listenReports();toast("Signed in successfully.");}
   close("authModal");$("authForm").reset();
  }catch(err){toast(friendly(err));}finally{btn.disabled=false;}
 });
 $("reportForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!currentUser)return;const btn=$("reportSubmit");btn.disabled=true;
- try{await addDoc(collection(db,"reports"),{type:reportType,name:$("itemName").value.trim(),category:$("itemCategory").value,location:$("itemLocation").value.trim(),itemDate:$("itemDate").value,description:$("itemDescription").value.trim(),contact:$("itemContact").value.trim(),ownerUid:currentUser.uid,ownerName:currentProfile?.displayName||currentUser.displayName||"Student",status:"active",createdAt:serverTimestamp()});close("reportModal");$("reportForm").reset();toast("Your report is now shared with campus users.");}
- catch(err){console.error(err);toast(friendly(err));}finally{btn.disabled=false;}
+ e.preventDefault();if(!currentUser){toast("Please sign in before submitting a report.");close("reportModal");openAuth();return;}const btn=$("reportSubmit"),originalText=btn.textContent;btn.disabled=true;btn.textContent="Submitting…";
+ try{const report={type:reportType,name:$("itemName").value.trim(),category:$("itemCategory").value,location:$("itemLocation").value.trim(),itemDate:$("itemDate").value,description:$("itemDescription").value.trim(),contact:$("itemContact").value.trim(),ownerUid:currentUser.uid,ownerName:currentProfile?.displayName||currentUser.displayName||"Student",status:"active",createdAt:serverTimestamp()};const saved=await withTimeout(addDoc(collection(db,"reports"),report),20000);reports=[{...report,id:saved.id,createdAt:new Date()},...reports.filter(r=>r.id!==saved.id)];render();close("reportModal");$("reportForm").reset();toast("Your report is now shared with campus users.");}
+ catch(err){console.error(err);toast(err.code==="report/timeout"?err.message:friendly(err));}finally{btn.disabled=false;btn.textContent=originalText;}
 });
 $("itemsGrid").addEventListener("click",async e=>{
  const ret=e.target.closest("[data-return]"),del=e.target.closest("[data-delete]");
@@ -65,7 +67,7 @@ $("resetFilters").addEventListener("click",()=>{$("searchInput").value="";$("cat
 if(!configReady){$("loadingState").classList.add("hidden");$("signedOutNotice").classList.remove("hidden");$("signedOutNotice").innerHTML='Firebase is not configured yet. Follow <b>SETUP_GUIDE.txt</b> and edit firebase-config.js.';$("authNav").textContent="Setup required";}
 else{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,async user=>{
  currentUser=user;
- if(!user){currentProfile=null;reports=[];$("authNav").textContent="Login";$("authNav").removeAttribute("title");$("authNav").setAttribute("aria-label","Student login");$("signedOutNotice").classList.remove("hidden");$("loadingState").classList.add("hidden");if(stopReports)stopReports();render();return;}
+ if(!user){currentProfile=null;reports=[];$("authNav").textContent="Student login";$("authNav").removeAttribute("title");$("authNav").setAttribute("aria-label","Student login");$("signedOutNotice").classList.remove("hidden");$("loadingState").classList.add("hidden");if(stopReports)stopReports();render();return;}
  const username=user.displayName||user.email?.split("@")[0]||"Student";$("authNav").textContent=username;$("authNav").title="Log out";$("authNav").setAttribute("aria-label",`${username}. Log out`);$("signedOutNotice").classList.add("hidden");
  try{const snap=await getDoc(doc(db,"users",user.uid));currentProfile=snap.exists()?snap.data():{displayName:username,role:"student"};const profileName=currentProfile.displayName||username;$("authNav").textContent=profileName;$("authNav").setAttribute("aria-label",`${profileName}. Log out`);listenReports();}
  catch(err){console.error(err);toast("Could not load your student profile.");}

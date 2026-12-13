@@ -57,7 +57,13 @@ $("itemsGrid").addEventListener("click",async e=>{
   if(del&&currentProfile?.role==="admin"){if(confirm("Admin action: permanently remove this listing?")){await deleteDoc(doc(db,"reports",del.dataset.delete));toast("Listing removed.");}}
  }catch(err){console.error(err);toast(friendly(err));}
 });
-$("authNav").addEventListener("click",async()=>{if(currentUser){if(confirm("Log out of CampusFind?")){await signOut(auth);toast("Logged out.");}}else openAuth();});
+$("authNav").addEventListener("click", () => {
+    if (currentUser) {
+        signOut(auth);
+    } else {
+        openAuth();
+    }
+});
 $("reportLostNav").addEventListener("click",()=>openReport("lost"));$("reportLostHero").addEventListener("click",()=>openReport("lost"));$("reportFoundHero").addEventListener("click",()=>openReport("found"));$("reportFoundCta").addEventListener("click",()=>openReport("found"));$("emptyReportBtn").addEventListener("click",()=>openReport("lost"));$("signInInline").addEventListener("click",()=>openAuth());
 document.querySelectorAll("[data-auth-mode]").forEach(b=>b.addEventListener("click",()=>authModeSet(b.dataset.authMode)));document.querySelectorAll("[data-report-type]").forEach(b=>b.addEventListener("click",()=>reportTypeSet(b.dataset.reportType)));document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>close(b.dataset.close)));document.querySelectorAll(".modal-backdrop").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)close(m.id);}));document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal-backdrop").forEach(m=>close(m.id));});
 $("searchInput").addEventListener("input",render);$("categoryFilter").addEventListener("change",render);document.querySelectorAll(".filter-tab").forEach(b=>b.addEventListener("click",()=>{activeFilter=b.dataset.filter;document.querySelectorAll(".filter-tab").forEach(x=>x.classList.toggle("selected",x===b));render();}));

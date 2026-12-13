@@ -63,9 +63,54 @@ document.querySelectorAll("[data-auth-mode]").forEach(b=>b.addEventListener("cli
 $("searchInput").addEventListener("input",render);$("categoryFilter").addEventListener("change",render);document.querySelectorAll(".filter-tab").forEach(b=>b.addEventListener("click",()=>{activeFilter=b.dataset.filter;document.querySelectorAll(".filter-tab").forEach(x=>x.classList.toggle("selected",x===b));render();}));
 $("resetFilters").addEventListener("click",()=>{$("searchInput").value="";$("categoryFilter").value="all";activeFilter="all";document.querySelectorAll(".filter-tab").forEach(x=>x.classList.toggle("selected",x.dataset.filter==="all"));render();});$("menuToggle").addEventListener("click",()=>$("mainNav").classList.toggle("open"));
 if(!configReady){$("loadingState").classList.add("hidden");$("signedOutNotice").classList.remove("hidden");$("signedOutNotice").innerHTML='Firebase is not configured yet. Follow <b>SETUP_GUIDE.txt</b> and edit firebase-config.js.';$("authNav").textContent="Setup required";}
-else{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);onAuthStateChanged(auth,async user=>{
- currentUser=user;
- if(!user){currentProfile=null;reports=[];$("authNav").textContent="Student login";$("signedOutNotice").classList.remove("hidden");$("loadingState").classList.add("hidden");if(stopReports)stopReports();render();return;}
- try{const snap=await getDoc(doc(db,"users",user.uid));currentProfile=snap.exists()?snap.data():{displayName:user.displayName||"Student",role:"student"};$("authNav").textContent=currentProfile.role==="admin"?"Admin · Log out":"Log out";$("signedOutNotice").classList.add("hidden");listenReports();}
+else{const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+onAuthStateChanged(auth, async user => {
+    currentUser = user;
+
+    if (!user) {
+        currentProfile = null;
+        reports = [];
+
+        $("authNav").textContent = "Login";
+        $("signedOutNotice").classList.remove("hidden");
+        $("loadingState").classList.add("hidden");
+
+        if (stopReports) stopReports();
+
+        render();
+        return;
+    }
+
+    // User is logged in: hide the sign-in notice.
+    $("signedOutNotice").classList.add("hidden");
+    $("loadingState").classList.remove("hidden");
+
+    try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+
+        currentProfile = snap.exists()
+            ? snap.data()
+            : {
+                displayName: user.displayName || "Student",
+                role: "student"
+            };
+
+    } catch (err) {
+        console.error("Profile error:", err);
+
+        currentProfile = {
+            displayName: user.displayName || "Student",
+            role: "student"
+        };
+
+        toast("Profile could not load. Check Firestore rules.");
+    }
+
+    $("authNav").textContent =
+        currentProfile.role === "admin" ? "Admin · Log out" : "Log out";
+
+    listenReports();
+});
+
  catch(err){console.error(err);toast("Could not load your student profile.");}
 });}
